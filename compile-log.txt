@@ -1,0 +1,21 @@
+Command line invocation:
+    /Applications/Xcode_16.4.app/Contents/Developer/usr/bin/xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch -configuration Release -sdk iphoneos -arch arm64 SYMROOT=/Users/runner/work/multipitch/multipitch/multipitch/build MP_BUNDLE_ID_APP=com.example.multipitch MP_BUNDLE_ID_EXT=com.example.multipitch.extension CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+
+Build settings from command line:
+    ARCHS = arm64
+    CODE_SIGNING_ALLOWED = NO
+    CODE_SIGNING_REQUIRED = NO
+    MP_BUNDLE_ID_APP = com.example.multipitch
+    MP_BUNDLE_ID_EXT = com.example.multipitch.extension
+    SDKROOT = iphoneos18.5
+    SYMROOT = /Users/runner/work/multipitch/multipitch/multipitch/build
+
+2026-12-10 01:52:25.973 xcodebuild[1126:5858] CFPropertyListCreateFromXMLData(): Old-style plist parser: missing semicolon in dictionary on line 348. Parsing will be abandoned. Break on _CFPropertyListMissingSemicolon to debug.
+2026-12-10 01:52:25.974 xcodebuild[1126:5858] Error Domain=NSCocoaErrorDomain Code=3840 "JSON text did not start with array or object and option to allow fragments not set. around line 1, column 0." UserInfo={NSDebugDescription=JSON text did not start with array or object and option to allow fragments not set. around line 1, column 0., NSJSONSerializationErrorIndex=0}
+2026-12-10 01:52:25.980 xcodebuild[1126:5858] Writing error result bundle to /var/folders/9d/l02zfgrs7c16twd3wbpdmhkc0000gn/T/ResultBundle_2026-10-12_01-52-0025.xcresult
+xcodebuild: error: Unable to read project 'MultiPitch.xcodeproj'.
+	Reason: The project ‘MultiPitch’ is damaged and cannot be opened due to a parse error. Examine the project file for invalid edits or unresolved source control conflicts.
+
+Path: /Users/runner/work/multipitch/multipitch/multipitch/MultiPitch.xcodeproj
+
+
