@@ -1,32 +1,20 @@
-name: Build IPA
+name: W
 on:
   workflow_dispatch:
-permissions:
-  contents: write
 jobs:
-  build:
+  b:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - name: Compilar
-        run: |
-          unzip -q MultiPitch-AUv3.zip
+      - run: |
+          Z=$(ls *.zip | head -1)
+          unzip -q -o "$Z"
           cd multipitch
-          xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch -configuration Release -sdk iphoneos -arch arm64 SYMROOT="$PWD/build" MP_BUNDLE_ID_APP="com.example.multipitch" MP_BUNDLE_ID_EXT="com.example.multipitch.extension" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > compile-log.txt 2>&1
-          mkdir -p build/Payload
-          cp -R build/Release-iphoneos/MultiPitch.app build/Payload/
-          cd build && zip -qry MultiPitch-unsigned.ipa Payload
-      - name: Guardar log
-        if: always()
-        run: |
-          cp multipitch/compile-log.txt compile-log.txt || true
-          git config user.name github-actions[bot]
-          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
-          git add compile-log.txt || true
-          git commit -m "log" || true
-          git push || true
+          sed -i '' 's/$(TARGET_NAME)/"$(TARGET_NAME)"/g' MultiPitch.xcodeproj/project.pbxproj
+          sed -i '' 's/PRODUCT_NAME = ""/PRODUCT_NAME = "/g' MultiPitch.xcodeproj/project.pbxproj
+          grep -n PRODUCT_NAME MultiPitch.xcodeproj/project.pbxproj | head -4
+          xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch -configuration Release -sdk iphoneos -arch arm64 SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tail -40
       - uses: actions/upload-artifact@v4
-        if: success()
         with:
           name: ipa
-          path: multipitch/build/MultiPitch-unsigned.ipa
+          path: build/Release-iphoneos
