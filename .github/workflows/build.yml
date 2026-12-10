@@ -1,4 +1,4 @@
-name: W
+name: Un Run Normal... Si... es el mas normal de todos
 on:
   workflow_dispatch:
 jobs:
@@ -6,15 +6,24 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - name: Compilar
+        run: |
           Z=$(ls *.zip | head -1)
           unzip -q -o "$Z"
           cd multipitch
-          sed -i '' 's/$(TARGET_NAME)/"$(TARGET_NAME)"/g' MultiPitch.xcodeproj/project.pbxproj
-          sed -i '' 's/PRODUCT_NAME = ""/PRODUCT_NAME = "/g' MultiPitch.xcodeproj/project.pbxproj
-          grep -n PRODUCT_NAME MultiPitch.xcodeproj/project.pbxproj | head -4
-          xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch -configuration Release -sdk iphoneos -arch arm64 SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO 2>&1 | tail -40
+          P=MultiPitch.xcodeproj/project.pbxproj
+          sed -i '' 's/PRODUCT_NAME *= *"$(TARGET_NAME)";/PRODUCT_NAME = $(TARGET_NAME);/g' $P
+          sed -i '' 's/PRODUCT_NAME *= *$(TARGET_NAME);/PRODUCT_NAME = "$(TARGET_NAME)";/g' $P
+          grep -c 'PRODUCT_NAME = "$(TARGET_NAME)";' $P
+          if ! xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch -configuration Release -sdk iphoneos -arch arm64 SYMROOT="$PWD/build" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > log.txt 2>&1; then
+            tail -60 log.txt
+            exit 1
+          fi
+          mkdir -p build/Payload
+          cp -R build/Release-iphoneos/MultiPitch.app build/Payload/
+          cd build && zip -qry MultiPitch-unsigned.ipa Payload
       - uses: actions/upload-artifact@v4
         with:
           name: ipa
-          path: build/Release-iphoneos
+          path: multipitch/build/MultiPitch-unsigned.ipa
+          if-no-files-found: error
