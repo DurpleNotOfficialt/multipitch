@@ -1,0 +1,25 @@
+name: Build IPA
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar
+        run: |
+          unzip -q MultiPitch-AUv3.zip
+          cd multipitch
+          xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch \
+            -configuration Release -sdk iphoneos -arch arm64 \
+            SYMROOT="$PWD/build" \
+            MP_BUNDLE_ID_APP="com.example.multipitch" \
+            MP_BUNDLE_ID_EXT="com.example.multipitch.extension" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          mkdir -p build/Payload
+          cp -R build/Release-iphoneos/MultiPitch.app build/Payload/
+          cd build && zip -qry MultiPitch-unsigned.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ipa
+          path: multipitch/build/MultiPitch-unsigned.ipa
