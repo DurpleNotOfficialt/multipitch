@@ -1,6 +1,8 @@
 name: Build IPA
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: macos-15
@@ -10,16 +12,21 @@ jobs:
         run: |
           unzip -q MultiPitch-AUv3.zip
           cd multipitch
-          xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch \
-            -configuration Release -sdk iphoneos -arch arm64 \
-            SYMROOT="$PWD/build" \
-            MP_BUNDLE_ID_APP="com.example.multipitch" \
-            MP_BUNDLE_ID_EXT="com.example.multipitch.extension" \
-            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO
+          xcodebuild build -project MultiPitch.xcodeproj -target MultiPitch -configuration Release -sdk iphoneos -arch arm64 SYMROOT="$PWD/build" MP_BUNDLE_ID_APP="com.example.multipitch" MP_BUNDLE_ID_EXT="com.example.multipitch.extension" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO > compile-log.txt 2>&1
           mkdir -p build/Payload
           cp -R build/Release-iphoneos/MultiPitch.app build/Payload/
           cd build && zip -qry MultiPitch-unsigned.ipa Payload
+      - name: Guardar log
+        if: always()
+        run: |
+          cp multipitch/compile-log.txt compile-log.txt || true
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add compile-log.txt || true
+          git commit -m "log" || true
+          git push || true
       - uses: actions/upload-artifact@v4
+        if: success()
         with:
           name: ipa
           path: multipitch/build/MultiPitch-unsigned.ipa
